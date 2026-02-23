@@ -1,0 +1,206 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load library_filters %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-7">
+                <h1 class="mb-3">Discover Your Next<br>Great <span style="color: #06b6d4;">Read</span></h1>
+                <p class="lead mb-4">Explore our vast collection of books, borrow with ease, and share your reviews.
+                    Your digital academic library at your fingertips.</p>
+                <div class="d-flex gap-3 flex-wrap">
+                    <a href="{% url 'book_list' %}" class="btn btn-hero btn-hero-primary">
+                        <i class="bi bi-search me-2"></i>Browse Books
+                    </a>
+                    {% if not user.is_authenticated %}
+                    <a href="{% url 'register' %}" class="btn btn-hero btn-hero-outline">
+                        <i class="bi bi-person-plus me-2"></i>Join Now
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-lg-5 text-center mt-4 mt-lg-0">
+                <div style="font-size: 8rem; opacity: 0.3;">📚</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4" style="margin-top: -4rem;">
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">📖</div>
+                    <div class="stat-number">{{ stats.total_books }}</div>
+                    <div class="stat-label">Total Books</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">✍️</div>
+                    <div class="stat-number">{{ stats.total_authors }}</div>
+                    <div class="stat-label">Authors</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">📂</div>
+                    <div class="stat-number">{{ stats.total_categories }}</div>
+                    <div class="stat-label">Categories</div>
+                </div>
+            </div>
+            <div class="col-6 col-md-3">
+                <div class="stat-card">
+                    <div class="stat-icon">📋</div>
+                    <div class="stat-number">{{ stats.total_borrowings }}</div>
+                    <div class="stat-label">Borrowings</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Books -->
+<section class="py-5">
+    <div class="container">
+        <div class="section-header d-flex justify-content-between align-items-center">
+            <h2>Featured Books</h2>
+            <a href="{% url 'book_list' %}" class="btn btn-outline-primary btn-sm rounded-pill">
+                View All <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+        <div class="row g-4">
+            {% for book in featured_books %}
+            <div class="col-md-6 col-lg-4">
+                <div class="book-card">
+                    <a href="{% url 'book_detail' slug=book.slug %}">
+                        <div class="book-cover">
+                            {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                            {% else %}
+                            <div class="no-cover"><i class="bi bi-book"></i></div>
+                            {% endif %}
+                            <span
+                                class="availability-badge {% if book.is_available %}badge-available{% else %}badge-unavailable{% endif %}">
+                                {% if book.is_available %}Available{% else %}Borrowed{% endif %}
+                            </span>
+                        </div>
+                    </a>
+                    <div class="book-info">
+                        <a href="{% url 'book_detail' slug=book.slug %}" class="text-decoration-none">
+                            <h5 class="book-title">{{ book.title }}</h5>
+                        </a>
+                        <p class="book-author"><i class="bi bi-person me-1"></i>{{ book.author.name }}</p>
+                        {% if book.category %}
+                        <span class="book-category">{{ book.category.name }}</span>
+                        {% endif %}
+                        <div class="book-meta">
+                            <div>
+                                {% with rating=book.average_rating %}
+                                {% for i in "12345" %}
+                                {% if forloop.counter <= rating %} <i class="bi bi-star-fill text-warning"></i>
+                                    {% else %}
+                                    <i class="bi bi-star text-warning"></i>
+                                    {% endif %}
+                                    {% endfor %}
+                                    <small class="text-muted ms-1">({{ book.review_count }})</small>
+                                    {% endwith %}
+                            </div>
+                            <small class="text-muted">{{ book.available_copies }}/{{ book.total_copies }}</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="bi bi-book display-1 text-muted"></i>
+                <h4 class="text-muted mt-3">No books available yet</h4>
+                <p class="text-muted">Check back soon for new additions!</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+{% if categories %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="section-header text-center">
+            <h2 class="mx-auto">Browse by Category</h2>
+        </div>
+        <div class="row g-4 justify-content-center">
+            {% for category in categories %}
+            <div class="col-6 col-md-3">
+                <a href="{% url 'book_list' %}?category={{ category.slug }}" class="text-decoration-none">
+                    <div class="category-card">
+                        <div class="category-icon">📁</div>
+                        <div class="category-name">{{ category.name }}</div>
+                        <div class="category-count">{{ category.num_books }} book{{ category.num_books|pluralize }}
+                        </div>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Latest Books -->
+{% if latest_books %}
+<section class="py-5">
+    <div class="container">
+        <div class="section-header">
+            <h2>Recently Added</h2>
+        </div>
+        <div class="row g-4">
+            {% for book in latest_books %}
+            <div class="col-md-6 col-lg-3">
+                <div class="book-card">
+                    <a href="{% url 'book_detail' slug=book.slug %}">
+                        <div class="book-cover" style="height: 220px;">
+                            {% if book.cover_image %}
+                            <img src="{{ book.cover_image.url }}" alt="{{ book.title }}">
+                            {% else %}
+                            <div class="no-cover"><i class="bi bi-book"></i></div>
+                            {% endif %}
+                        </div>
+                    </a>
+                    <div class="book-info">
+                        <a href="{% url 'book_detail' slug=book.slug %}" class="text-decoration-none">
+                            <h6 class="book-title">{{ book.title }}</h6>
+                        </a>
+                        <p class="book-author small"><i class="bi bi-person me-1"></i>{{ book.author.name }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- CTA Section -->
+{% if not user.is_authenticated %}
+<section class="py-5" style="background: linear-gradient(135deg, var(--bg-dark), var(--primary-dark));">
+    <div class="container text-center text-white">
+        <h2 class="fw-bold mb-3">Ready to Start Reading?</h2>
+        <p class="lead opacity-75 mb-4">Create your account today and get access to thousands of books.</p>
+        <a href="{% url 'register' %}" class="btn btn-hero btn-hero-primary me-2">
+            <i class="bi bi-person-plus me-2"></i>Register Now
+        </a>
+        <a href="{% url 'book_list' %}" class="btn btn-hero btn-hero-outline">
+            <i class="bi bi-search me-2"></i>Browse First
+        </a>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
