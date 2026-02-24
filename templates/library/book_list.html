@@ -27,18 +27,17 @@
                     <select name="category" class="form-select">
                         <option value="">All Categories</option>
                         {% for cat in categories %}
-                        <option value="{{ cat.slug }}" {% if current_category==cat.slug %}selected{% endif %}>{{
-                            cat.name }}</option>
+                        <option value="{{ cat.slug }}" {% if current_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
                         {% endfor %}
                     </select>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label fw-semibold small text-uppercase">Sort By</label>
                     <select name="sort" class="form-select">
-                        <option value="newest" {% if current_sort=='newest' %}selected{% endif %}>Newest First</option>
-                        <option value="oldest" {% if current_sort=='oldest' %}selected{% endif %}>Oldest First</option>
-                        <option value="rating" {% if current_sort=='rating' %}selected{% endif %}>Highest Rated</option>
-                        <option value="title" {% if current_sort=='title' %}selected{% endif %}>Title A-Z</option>
+                        <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest First</option>
+                        <option value="oldest" {% if current_sort == 'oldest' %}selected{% endif %}>Oldest First</option>
+                        <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Highest Rated</option>
+                        <option value="title" {% if current_sort == 'title' %}selected{% endif %}>Title A-Z</option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -134,8 +133,7 @@
             <li class="page-item active"><span class="page-link">{{ num }}</span></li>
             {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <li class="page-item">
                 <a class="page-link"
-                    href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">{{
-                    num }}</a>
+                    href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}{% if current_sort %}&sort={{ current_sort }}{% endif %}">{{ num }}</a>
                 </li>
                 {% endif %}
                 {% endfor %}
